@@ -401,7 +401,9 @@
     }
 
     function planCost(dep, pallets) {
-      return C.laneRates[dep.lane][dep.box] * (1 + S.settings.fuelSurchargePct) + C.handlingPerPallet * pallets;
+      // Money is kept to the cent at creation: a raw float leaks
+      // through to the cards ($916.0000000000001) when printed.
+      return Math.round((C.laneRates[dep.lane][dep.box] * (1 + S.settings.fuelSurchargePct) + C.handlingPerPallet * pallets) * 100) / 100;
     }
 
     function candidateLoads(dep) {
@@ -485,9 +487,14 @@
           if (!best || plan.score > best.score) { best = plan; bestName = name; }
         });
         // Clear this departure's previous tentative assignments.
+        // Loads the 1:30 PM close confirmed sit in 'set to move', not
+        // 'assigned': a pre-laden re-plan that only clears 'assigned'
+        // leaves the confirmed set flagged to the departure while the
+        // plan is overwritten with the new set, so the card shows both
+        // plans' pallets at once (44/22, 200% full). Release both.
         S.loadOrder.forEach(function (id) {
           var L = S.loads[id];
-          if (L && L.assignedTo === dep.id && L.state === 'assigned') {
+          if (L && L.assignedTo === dep.id && (L.state === 'assigned' || L.state === 'set to move')) {
             L.assignedTo = null;
             L.state = L.source === 'production' ? 'calculated' : 'inventory';
           }

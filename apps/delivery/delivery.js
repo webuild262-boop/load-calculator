@@ -79,7 +79,7 @@
         '<span>' + esc(dep.lane) + ' · ' + box.label + ' (' + box.cap + ' pallets) · ' + status + '</span></div>';
       html += '<div class="bar"><div class="bar-fill ship" style="width:' + fill + '%"></div></div>';
       html += '<div class="dep-meta">' + fill + '% full · ' + pallets + '/' + box.cap + ' pallets' +
-        (plan ? ' · $' + plan.cost + ' · $' + (plan.cost / Math.max(plan.pallets, 1)).toFixed(2) + '/pallet' : ' · no plan yet') + '</div>';
+        (plan ? ' · $' + plan.cost.toFixed(2) + ' · $' + (plan.cost / Math.max(plan.pallets, 1)).toFixed(2) + '/pallet' : ' · no plan yet') + '</div>';
       if (assigned.length) {
         html += '<div class="dep-loads">' + assigned.map(function (L) {
           return displayId(L) + ' ' + esc(L.business) + ' (' + L.pallets + (L.partialOf ? ', partial' : '') + ') — ' + L.state;
@@ -165,7 +165,7 @@
         var position = i === 0 ? 'next out' : 'in line — position ' + (i + 1);
         var line = '<div class="q-row"><span class="q-ready">' + engine.fmtTime(r.dep.time) + '</span> · ' +
           esc(r.dep.lane) + ' · ' + r.dep.dock + ' · ' + esc(r.box.label) + ' · ' + r.fill + '% full · ' +
-          r.pallets + ' pallets' + (r.plan ? ' · $' + r.plan.cost : '') + ' · ' + r.status +
+          r.pallets + ' pallets' + (r.plan ? ' · $' + r.plan.cost.toFixed(2) : '') + ' · ' + r.status +
           ' · <span class="q-status">' + position + '</span>';
         if (r.assigned.length) {
           line += ' · on it: ' + r.assigned.map(function (L) {
